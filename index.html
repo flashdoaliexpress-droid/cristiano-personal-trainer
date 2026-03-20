@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cristiano Personal Trainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue: #0096ff;
+      --dark: #0d0d0d;
+      --dark2: #161616;
+      --dark3: #1e1e1e;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--dark);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── GRADIENT TEXT ── */
+    .blue {
+      background: linear-gradient(90deg, #0096ff 0%, #45d0ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── FLOATING NAV ── */
+    #nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      padding: 20px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+
+    .logo {
+      pointer-events: all;
+    }
+
+    .logo-name {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #fff;
+      display: block;
+    }
+
+    .logo-sub {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 400;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #0096ff, #45d0ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .hamburger {
+      pointer-events: all;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: #fff;
+      transition: all 0.3s;
+    }
+
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* ── DRAWER ── */
+    #drawer {
+      position: fixed;
+      top: 0; right: -320px;
+      width: 280px;
+      height: 100vh;
+      z-index: 300;
+      background: #111;
+      border-left: 1px solid rgba(255,255,255,0.06);
+      padding: 80px 36px 40px;
+      display: flex;
+      flex-direction: column;
+      transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #drawer.open { right: 0; }
+
+    #overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      background: rgba(0,0,0,0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    #overlay.open { opacity: 1; pointer-events: all; }
+
+    .drawer-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .drawer-nav a {
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      font-family: 'Oswald', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      transition: color 0.2s;
+    }
+    .drawer-nav a:hover { color: #fff; }
+
+    /* ── UTILS ── */
+    .label {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 20px;
+    }
+    .label::before {
+      content: '';
+      display: block;
+      width: 28px;
+      height: 1px;
+      background: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .h1 {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      line-height: 0.94;
+    }
+
+    .btn-solid {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--blue);
+      color: #000;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 16px 32px;
+      border: none;
+      cursor: pointer;
+      transition: filter 0.2s;
+    }
+    .btn-solid:hover { filter: brightness(1.12); }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: transparent;
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 16px 32px;
+      border: 1px solid rgba(255,255,255,0.3);
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .btn-outline:hover { border-color: #fff; }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: url('Imagens/Imagem%20hero.png') 85% center / cover no-repeat;
+      transform: translateX(60px);
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(100deg, rgba(13,13,13,0.97) 42%, rgba(13,13,13,0.55) 72%, rgba(13,13,13,0.1) 100%);
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      padding: 120px 28px 80px;
+      max-width: 600px;
+    }
+
+    .hero-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 24px;
+    }
+    .hero-badge::before {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 1px;
+      background: var(--blue);
+    }
+
+    .hero-title {
+      font-size: clamp(38px, 7vw, 64px);
+      margin-bottom: 36px;
+    }
+
+    .hero-desc {
+      font-size: 14px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.65);
+      line-height: 1.8;
+      max-width: 380px;
+      margin-bottom: 36px;
+    }
+    .hero-desc strong {
+      color: rgba(255,255,255,0.9);
+      font-weight: 500;
+    }
+
+    .hero-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 52px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      padding-top: 32px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .stat {
+      padding-right: 28px;
+    }
+    .stat + .stat {
+      padding-left: 28px;
+      border-left: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .stat-lbl {
+      font-family: 'Inter', sans-serif;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 5px;
+    }
+    .stat-val {
+      font-size: 12px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.85);
+    }
+
+    /* ── SOBRE ── */
+    #sobre {
+      background: var(--dark);
+      padding: 100px 28px;
+    }
+
+    .sobre-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .sobre-title {
+      font-size: clamp(42px, 7vw, 66px);
+      margin-bottom: 36px;
+    }
+
+    .sobre-p {
+      font-size: 14px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.62);
+      line-height: 1.85;
+      margin-bottom: 16px;
+    }
+    .sobre-p strong { color: rgba(255,255,255,0.9); font-weight: 500; }
+    .sobre-p:last-child { margin-bottom: 0; }
+
+    .sobre-img {
+      width: 100%;
+      height: 580px;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    /* ── CREDENCIAIS ── */
+    #creds {
+      background: var(--dark2);
+      padding: 0 28px 80px;
+    }
+
+    .creds-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .cred-box {
+      background: var(--dark3);
+      padding: 26px 22px;
+    }
+
+    .cred-lbl {
+      font-family: 'Inter', sans-serif;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+
+    .cred-val {
+      font-family: 'Oswald', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      text-transform: uppercase;
+      line-height: 1.35;
+    }
+
+    /* ── FOTO CRED ── */
+    #foto-cred {
+      background: var(--dark2);
+      padding: 0 28px 100px;
+    }
+
+    .foto-wrap {
+      position: relative;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .foto-wrap img {
+      width: 100%;
+      height: 520px;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .foto-badge {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(13,13,13,0.93);
+      padding: 22px 28px;
+      border-top: 1px solid var(--blue);
+    }
+
+    .foto-badge-lbl {
+      font-family: 'Inter', sans-serif;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+
+    .foto-badge-cref {
+      font-family: 'Oswald', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #0096ff, #45d0ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 4px;
+    }
+
+    .foto-badge-sub {
+      font-size: 12px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.6;
+    }
+
+    /* ── METODOLOGIA ── */
+    #met {
+      background: var(--dark);
+      padding: 100px 28px;
+    }
+
+    .met-title { font-size: clamp(42px, 7vw, 66px); margin-bottom: 28px; }
+
+    .met-desc {
+      font-size: 14px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.8;
+      max-width: 460px;
+      margin-bottom: 48px;
+    }
+    .met-desc strong { color: rgba(255,255,255,0.9); font-weight: 500; }
+
+    .steps { display: flex; flex-direction: column; gap: 2px; }
+
+    .step {
+      display: grid;
+      grid-template-columns: 68px 1fr;
+      gap: 24px;
+      align-items: start;
+      background: var(--dark2);
+      padding: 28px 32px;
+      border-left: 2px solid transparent;
+      transition: border-color 0.25s;
+    }
+    .step:hover, .step.hl { border-left-color: var(--blue); }
+
+    .step-n {
+      font-family: 'Oswald', sans-serif;
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--blue);
+      opacity: 0.4;
+      line-height: 1;
+    }
+
+    .step-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .step-desc {
+      font-size: 13px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.58);
+      line-height: 1.75;
+    }
+
+    /* ── SERVIÇOS ── */
+    #servicos {
+      background: var(--dark2);
+      padding: 100px 28px;
+    }
+
+    .serv-title { font-size: clamp(42px, 7vw, 66px); margin-bottom: 28px; }
+
+    .serv-desc {
+      font-size: 14px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.8;
+      max-width: 460px;
+      margin-bottom: 48px;
+    }
+
+    .serv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2px;
+    }
+
+    .serv-card {
+      background: var(--dark3);
+      padding: 36px 28px;
+      border-bottom: 2px solid transparent;
+      transition: border-color 0.25s;
+    }
+    .serv-card:hover { border-bottom-color: var(--blue); }
+
+    .serv-icon {
+      width: 44px;
+      height: 44px;
+      background: rgba(0,150,255,0.07);
+      border: 1px solid rgba(0,150,255,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      color: var(--blue);
+    }
+
+    .serv-tag {
+      font-family: 'Inter', sans-serif;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+
+    .serv-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .serv-text {
+      font-size: 13px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.58);
+      line-height: 1.75;
+    }
+
+    /* ── PARA QUEM ── */
+    #para-quem {
+      background: var(--dark);
+      padding: 100px 28px;
+    }
+
+    .pq-title { font-size: clamp(42px, 7vw, 66px); margin-bottom: 32px; }
+
+    .pq-desc {
+      font-size: 14px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.8;
+      max-width: 460px;
+      margin-bottom: 40px;
+    }
+
+    .pq-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 36px; }
+
+    .pq-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      background: var(--dark2);
+      padding: 24px 28px;
+    }
+
+    .pq-ico {
+      width: 36px;
+      height: 36px;
+      color: var(--blue);
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pq-item-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .pq-item-desc {
+      font-size: 13px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.58);
+      line-height: 1.7;
+    }
+
+    /* ── TRANSFORMAÇÃO ── */
+    #trans {
+      background: var(--dark2);
+      padding: 100px 28px;
+    }
+
+    .trans-quote {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(24px, 4.5vw, 40px);
+      font-weight: 600;
+      text-transform: uppercase;
+      line-height: 1.25;
+      margin-bottom: 32px;
+    }
+
+    .trans-sub {
+      font-size: 14px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.8;
+      max-width: 540px;
+      margin-bottom: 56px;
+    }
+
+    .trans-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      margin-bottom: 56px;
+    }
+
+    .ts {
+      background: var(--dark3);
+      padding: 26px 22px;
+    }
+
+    .ts-val {
+      font-family: 'Oswald', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #0096ff, #45d0ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 4px;
+    }
+
+    .ts-lbl {
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      line-height: 1.4;
+    }
+
+    .pillars { display: flex; flex-direction: column; gap: 2px; }
+
+    .pillar {
+      background: var(--dark3);
+      padding: 28px 32px;
+    }
+
+    .pillar-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .pillar-desc {
+      font-size: 13px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.58);
+      line-height: 1.75;
+    }
+
+    /* ── CTA ── */
+    #cta {
+      background: #1542c0;
+      padding: 100px 28px;
+    }
+
+    .cta-label {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+      margin-bottom: 20px;
+    }
+    .cta-label::before {
+      content: '';
+      display: block;
+      width: 28px;
+      height: 1px;
+      background: rgba(255,255,255,0.35);
+    }
+
+    .cta-title { font-size: clamp(38px, 7vw, 66px); margin-bottom: 32px; }
+
+    .cta-desc {
+      font-size: 14px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.75);
+      line-height: 1.8;
+      max-width: 440px;
+      margin-bottom: 40px;
+    }
+
+    .cta-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .btn-cta-solid {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--dark);
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 16px 32px;
+    }
+
+    .btn-cta-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: transparent;
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 16px 32px;
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+
+    /* ── CONTATO ── */
+    #contato {
+      background: var(--dark);
+      padding: 100px 28px;
+    }
+
+    .cont-title { font-size: clamp(42px, 7vw, 66px); margin-bottom: 32px; }
+
+    .cont-desc {
+      font-size: 14px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.8;
+      max-width: 440px;
+      margin-bottom: 40px;
+    }
+    .cont-desc strong {
+      background: linear-gradient(90deg, #0096ff, #45d0ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 500;
+    }
+
+    .cont-list { display: flex; flex-direction: column; gap: 2px; }
+
+    .cont-item {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: var(--dark2);
+      padding: 22px 28px;
+    }
+
+    .cont-ico {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(0,150,255,0.07);
+      border: 1px solid rgba(0,150,255,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .cont-lbl {
+      font-family: 'Inter', sans-serif;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 4px;
+    }
+
+    .cont-val {
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark2);
+      padding: 40px 28px;
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .footer-name {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .footer-cred {
+      font-size: 10px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+
+    .footer-nav {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .footer-nav a {
+      color: rgba(255,255,255,0.4);
+      text-decoration: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .footer-nav a:hover { color: #fff; }
+
+    .footer-copy {
+      font-size: 11px;
+      color: rgba(255,255,255,0.2);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 860px) {
+      .sobre-grid { grid-template-columns: 1fr; }
+      .sobre-img { height: 380px; order: -1; }
+      .creds-grid { grid-template-columns: repeat(2, 1fr); }
+      .trans-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .hero-stats { grid-template-columns: 1fr; }
+      .stat + .stat { border-left: none; padding-left: 0; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+      .trans-stats { grid-template-columns: 1fr 1fr; }
+      #hero .hero-inner,
+      #sobre, #met, #servicos, #para-quem, #trans, #cta, #contato { padding-left: 20px; padding-right: 20px; }
+      #creds, #foto-cred { padding-left: 20px; padding-right: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- FLOATING NAV -->
+<div id="nav">
+  <a href="#" class="logo">
+    <span class="logo-name">Cristiano</span>
+    <span class="logo-sub">Personal Trainer</span>
+  </a>
+  <button class="hamburger" id="menuBtn" aria-label="Menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+</div>
+
+<!-- OVERLAY -->
+<div id="overlay"></div>
+
+<!-- DRAWER -->
+<div id="drawer">
+  <nav class="drawer-nav">
+    <a href="#sobre">Sobre</a>
+    <a href="#servicos">Serviços</a>
+    <a href="#met">Metodologia</a>
+    <a href="#para-quem">Para Quem</a>
+    <a href="#contato">Contato</a>
+    <a href="https://instagram.com/oliveiramaromba" target="_blank">Instagram</a>
+  </nav>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-inner">
+    <div class="hero-badge">Personal Trainer &middot; CREF 072582-G</div>
+    <h1 class="h1 hero-title">
+      EU AJUDO VOCÊ<br>
+      <span class="blue">A TRANSFORMAR</span><br>
+      SEU CORPO.
+    </h1>
+    <p class="hero-desc">
+      Personal Trainer especializado em <strong>hipertrofia, emagrecimento e prevenção de lesões</strong>. Treino estratégico com acompanhamento profissional real.
+    </p>
+    <div class="hero-btns">
+      <a href="#contato" class="btn-solid">Agendar Avaliação</a>
+      <a href="https://wa.me/5521979148640" class="btn-outline">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Falar no WhatsApp
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-lbl">Formação</div>
+        <div class="stat-val">Bacharel em Ed. Física</div>
+      </div>
+      <div class="stat">
+        <div class="stat-lbl">Pós-Graduação</div>
+        <div class="stat-val">Treinamento de Força</div>
+      </div>
+      <div class="stat">
+        <div class="stat-lbl">Atuação</div>
+        <div class="stat-val">100% Presencial</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOBRE MIM -->
+<section id="sobre">
+  <div class="sobre-grid">
+    <div>
+      <div class="label">Sobre Mim</div>
+      <h2 class="h1 sobre-title">MEU NOME É<br><span class="blue">CRISTIANO.</span></h2>
+      <p class="sobre-p">Eu dedico minha carreira a ajudar pessoas a desenvolver <strong>força, saúde e confiança</strong> através do treinamento. Acredito que um corpo forte é o reflexo de uma mente disciplinada.</p>
+      <p class="sobre-p">Sou formado em <strong>Educação Física</strong> e pós-graduado em <strong>Treinamento de Força</strong>. Essa combinação me permite criar programas de treino que realmente funcionam — com base científica, progressão inteligente e segurança.</p>
+      <p class="sobre-p">Cada aluno que acompanho é único. Não existe treino genérico no meu trabalho. Eu analiso seu histórico, seus objetivos e sua rotina para montar um planejamento <strong>100% personalizado e presencial</strong>.</p>
+      <p class="sobre-p">Se você quer resultados reais, precisa de um profissional ao seu lado. Eu estou aqui para isso.</p>
+    </div>
+    <div>
+      <img class="sobre-img" src="Imagens/Imagem%20sobre.png" alt="Cristiano Personal Trainer">
+    </div>
+  </div>
+</section>
+
+<!-- CREDENCIAIS -->
+<section id="creds">
+  <div class="creds-grid">
+    <div class="cred-box">
+      <div class="cred-lbl">Formação</div>
+      <div class="cred-val">Bacharel em<br>Educação Física</div>
+    </div>
+    <div class="cred-box">
+      <div class="cred-lbl">Pós-Graduação</div>
+      <div class="cred-val">Treinamento<br>de Força</div>
+    </div>
+    <div class="cred-box">
+      <div class="cred-lbl">Registro</div>
+      <div class="cred-val">CREF 072582-G</div>
+    </div>
+    <div class="cred-box">
+      <div class="cred-lbl">Atendimento</div>
+      <div class="cred-val">Presencial &middot; Brasil</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOTO + CREDENCIAIS -->
+<section id="foto-cred">
+  <div class="foto-wrap">
+    <img src="Imagens/Design%20sem%20nome%20(25).png" alt="Cristiano - CREF 072582-G">
+    <div class="foto-badge">
+      <div class="foto-badge-lbl">Credenciais</div>
+      <div class="foto-badge-cref">CREF 072582-G</div>
+      <div class="foto-badge-sub">Bacharel em Educação Física<br>Pós-Graduado em Treinamento de Força</div>
+    </div>
+  </div>
+</section>
+
+<!-- METODOLOGIA -->
+<section id="met">
+  <div class="label">Metodologia</div>
+  <h2 class="h1 met-title">COMO EU<br><span class="blue">TRABALHO.</span></h2>
+  <p class="met-desc">Meu método é baseado em três pilares: <strong>segurança, eficiência e resultados reais</strong>. Cada etapa tem um propósito claro na sua transformação.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-n">01</div>
+      <div>
+        <div class="step-title">Avaliação Física Inicial</div>
+        <p class="step-desc">Começamos com uma avaliação completa do seu histórico, nível de condicionamento, limitações e objetivos. É aqui que eu entendo quem você é e onde quer chegar.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-n">02</div>
+      <div>
+        <div class="step-title">Definição de Objetivos</div>
+        <p class="step-desc">Juntos definimos metas claras, realistas e mensuráveis. Seja ganhar massa, emagrecer ou melhorar o condicionamento — tudo começa com um objetivo bem definido.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-n">03</div>
+      <div>
+        <div class="step-title">Planejamento Personalizado</div>
+        <p class="step-desc">Crio um programa de treino completamente individualizado para você. Nada de planilha genérica da internet. Cada exercício, série e carga é pensado especificamente para o seu corpo.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-n">04</div>
+      <div>
+        <div class="step-title">Acompanhamento Presencial</div>
+        <p class="step-desc">Estou ao seu lado durante os treinos, corrigindo a execução, garantindo a segurança e extraindo o máximo de cada sessão. Isso é o que diferencia o treino com personal.</p>
+      </div>
+    </div>
+    <div class="step hl">
+      <div class="step-n">05</div>
+      <div>
+        <div class="step-title">Ajustes e Evolução Contínua</div>
+        <p class="step-desc">Monitoro seu progresso de forma constante e ajusto o planejamento conforme sua evolução. O treino não é estático — ele cresce com você.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVIÇOS -->
+<section id="servicos">
+  <div class="label">Serviços</div>
+  <h2 class="h1 serv-title">O QUE<br><span class="blue">EU OFEREÇO.</span></h2>
+  <p class="serv-desc">Cada serviço é desenvolvido com base em ciência do exercício e totalmente adaptado ao seu perfil, histórico e objetivos.</p>
+  <div class="serv-grid">
+    <div class="serv-card">
+      <div class="serv-icon">
+        <!-- dumbbell -->
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16M18 4v16M3 8h3M18 8h3M3 16h3M18 16h3M6 12h12"/></svg>
+      </div>
+      <div class="serv-tag">Ganho de Massa Muscular</div>
+      <div class="serv-name">Hipertrofia</div>
+      <p class="serv-text">Treinos estruturados para desenvolvimento muscular com foco em técnica perfeita, progressão de carga e consistência. Cada série é contabilizada para seu crescimento.</p>
+    </div>
+    <div class="serv-card">
+      <div class="serv-icon">
+        <!-- flame -->
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c0 0-5 4-5 9a5 5 0 0 0 10 0c0-2-1-4-2-5 0 2-1 3-3 3 0-2 1-5 0-7z"/></svg>
+      </div>
+      <div class="serv-tag">Redução de Gordura</div>
+      <div class="serv-name">Emagrecimento</div>
+      <p class="serv-text">Estratégias de treino que aceleram o metabolismo e ajudam no déficit calórico de forma saudável e sustentável. Emagrecimento com preservação da massa muscular.</p>
+    </div>
+    <div class="serv-card">
+      <div class="serv-icon">
+        <!-- activity/pulse -->
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="serv-tag">Performance e Resistência</div>
+      <div class="serv-name">Condicionamento</div>
+      <p class="serv-text">Treinos para melhorar resistência, força e performance no dia a dia. Ideal para quem quer se sentir mais disposto, ativo e saudável em tudo que faz.</p>
+    </div>
+    <div class="serv-card">
+      <div class="serv-icon">
+        <!-- shield -->
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="serv-tag">Movimento Seguro</div>
+      <div class="serv-name">Prevenção de Lesões</div>
+      <p class="serv-text">Fortalecimento muscular e correção de padrões de movimento. Treino inteligente que protege suas articulações e prepara seu corpo para o longo prazo.</p>
+    </div>
+    <div class="serv-card">
+      <div class="serv-icon">
+        <!-- user -->
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div class="serv-tag">Presencial &middot; Individual</div>
+      <div class="serv-name">Treino Personalizado</div>
+      <p class="serv-text">Acompanhamento individual durante cada treino para máxima performance e segurança. Você nunca treina sozinho — eu estou lá com você em cada repetição.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PARA QUEM -->
+<section id="para-quem">
+  <div class="label">Para Quem</div>
+  <h2 class="h1 pq-title">ESSE TREINO É PARA<br><span class="blue">VOCÊ?</span></h2>
+  <p class="pq-desc">Se você se identifica com qualquer um desses perfis, eu posso te ajudar a alcançar seus objetivos com um método que realmente funciona.</p>
+  <div class="pq-list">
+    <div class="pq-item">
+      <div class="pq-ico">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16M18 4v16M3 8h3M18 8h3M3 16h3M18 16h3M6 12h12"/></svg>
+      </div>
+      <div>
+        <div class="pq-item-title">Iniciantes na Academia</div>
+        <p class="pq-item-desc">Se você nunca treinou ou está começando agora, eu vou te ensinar a base. Técnica correta desde o início é o segredo para evoluir sem se machucar.</p>
+      </div>
+    </div>
+    <div class="pq-item">
+      <div class="pq-ico">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c0 0-5 4-5 9a5 5 0 0 0 10 0c0-2-1-4-2-5 0 2-1 3-3 3 0-2 1-5 0-7z"/></svg>
+      </div>
+      <div>
+        <div class="pq-item-title">Quem Quer Emagrecer</div>
+        <p class="pq-item-desc">Se você está cansado de dietas que não funcionam, o treino de força é a chave. Eu vou te ajudar a mudar sua composição corporal de verdade.</p>
+      </div>
+    </div>
+    <div class="pq-item">
+      <div class="pq-ico">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16M18 4v16M3 8h3M18 8h3M3 16h3M18 16h3M6 12h12"/></svg>
+      </div>
+      <div>
+        <div class="pq-item-title">Quem Quer Ganhar Massa</div>
+        <p class="pq-item-desc">Quer construir um corpo forte e definido? Eu crio uma periodização de treino inteligente para você que ganhe massa muscular com qualidade.</p>
+      </div>
+    </div>
+    <div class="pq-item">
+      <div class="pq-ico">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div>
+        <div class="pq-item-title">Voltando a Treinar com Segurança</div>
+        <p class="pq-item-desc">Parou de treinar por lesão, cirurgia ou qualquer outro motivo? Eu tenho a experiência necessária para te reintegrar ao treinamento de forma gradual e segura.</p>
+      </div>
+    </div>
+    <div class="pq-item" style="border-left: 2px solid var(--blue);">
+      <div class="pq-ico">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div>
+        <div class="pq-item-title">Quem Busca Acompanhamento Real</div>
+        <p class="pq-item-desc">Cansado de treinar sozinho sem evolução? Com acompanhamento profissional presencial, cada treino tem propósito e você nunca mais perde tempo.</p>
+      </div>
+    </div>
+  </div>
+  <a href="#contato" class="btn-solid">Quero Começar</a>
+</section>
+
+<!-- TRANSFORMAÇÃO -->
+<section id="trans">
+  <div class="label">Transformação</div>
+  <blockquote class="trans-quote">
+    &ldquo;MEU OBJETIVO É QUE CADA ALUNO EVOLUA DE FORMA CONSISTENTE, GANHANDO <span class="blue">FORÇA</span>, <span class="blue">CONFIANÇA</span> E <span class="blue">QUALIDADE DE VIDA</span>.&rdquo;
+  </blockquote>
+  <p class="trans-sub">Resultado não é sorte — é consequência de treino bem planejado, execução correta e acompanhamento profissional constante. Isso é o que eu ofereço.</p>
+  <div class="trans-stats">
+    <div class="ts">
+      <div class="ts-val">100%</div>
+      <div class="ts-lbl">Treino Personalizado</div>
+    </div>
+    <div class="ts">
+      <div class="ts-val">Força</div>
+      <div class="ts-lbl">Ganhe Física e Mental</div>
+    </div>
+    <div class="ts">
+      <div class="ts-val">Foco</div>
+      <div class="ts-lbl">Em Cada Sessão</div>
+    </div>
+    <div class="ts">
+      <div class="ts-val">Real</div>
+      <div class="ts-lbl">Resultado Consistente</div>
+    </div>
+  </div>
+  <div class="pillars">
+    <div class="pillar">
+      <div class="pillar-title">Progressão Inteligente</div>
+      <p class="pillar-desc">Cada treino é construído sobre o anterior. A sobrecarga progressiva é a base de qualquer resultado real em hipertrofia e força.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-title">Técnica Antes de Tudo</div>
+      <p class="pillar-desc">Não existe resultado duradouro sem execução correta. Eu priorizo a técnica em cada exercício para que você treine mais e se machuque menos.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-title">Consistência é Tudo</div>
+      <p class="pillar-desc">Eu estou ao seu lado para manter a disciplina nos dias difíceis. Com acompanhamento presencial, você raramente falta e nunca treina errado.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-label">Próximo Passo</div>
+  <h2 class="h1 cta-title">SE VOCÊ QUER TREINAR<br>COM ESTRATÉGIA E<br>RESULTADO, EU POSSO<br>TE AJUDAR.</h2>
+  <p class="cta-desc">Não perca mais tempo treinando sem direção. Vamos montar seu planejamento e começar sua transformação hoje.</p>
+  <div class="cta-btns">
+    <a href="#contato" class="btn-cta-solid">Agendar Treino Experimental</a>
+    <a href="https://wa.me/5521979148640" class="btn-cta-outline">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Entrar em Contato
+    </a>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section id="contato">
+  <div class="label">Contato</div>
+  <h2 class="h1 cont-title">VAMOS<br><span class="blue">CONVERSAR.</span></h2>
+  <p class="cont-desc">Mande uma mensagem e eu vou te responder para entender seus objetivos e marcar sua <strong>avaliação física gratuita</strong>.</p>
+  <div class="cont-list">
+    <a href="https://wa.me/5521979148640" class="cont-item" style="text-decoration:none;color:inherit;">
+      <div class="cont-ico">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      </div>
+      <div>
+        <div class="cont-lbl">WhatsApp</div>
+        <div class="cont-val">+55 (21) 9 7914-8640</div>
+      </div>
+    </a>
+    <a href="https://instagram.com/oliveiramaromba" target="_blank" class="cont-item" style="text-decoration:none;color:inherit;">
+      <div class="cont-ico">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
+      </div>
+      <div>
+        <div class="cont-lbl">Instagram</div>
+        <div class="cont-val">@oliveiramaromba</div>
+      </div>
+    </a>
+    <div class="cont-item">
+      <div class="cont-ico">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      </div>
+      <div>
+        <div class="cont-lbl">Localização</div>
+        <div class="cont-val">Brasil &middot; Atendimento Presencial</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-name">Cristiano <span class="blue">Personal</span></div>
+  <div class="footer-cred">CREF 072582-G &middot; Bacharel em Educação Física</div>
+  <nav class="footer-nav">
+    <a href="#sobre">Sobre</a>
+    <a href="#servicos">Serviços</a>
+    <a href="#contato">Contato</a>
+    <a href="https://instagram.com/oliveiramaromba" target="_blank">Instagram</a>
+  </nav>
+  <div class="footer-copy">&copy; 2026 Cristiano Personal. Todos os direitos reservados.</div>
+</footer>
+
+<script>
+  const btn = document.getElementById('menuBtn');
+  const drawer = document.getElementById('drawer');
+  const overlay = document.getElementById('overlay');
+
+  function toggleMenu() {
+    btn.classList.toggle('open');
+    drawer.classList.toggle('open');
+    overlay.classList.toggle('open');
+  }
+
+  btn.addEventListener('click', toggleMenu);
+  overlay.addEventListener('click', toggleMenu);
+
+  drawer.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      if (drawer.classList.contains('open')) toggleMenu();
+    });
+  });
+</script>
+
+</body>
+</html>
